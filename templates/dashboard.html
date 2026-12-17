@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareConnect AI — Staff Triage Dashboard</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --critical: #dc2626;
+      --high: #ea580c;
+      --moderate: #d97706;
+      --low: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { font-size: 1.2rem; font-weight: 700; color: var(--primary); text-decoration: none; }
+    nav a { text-decoration: none; color: var(--muted); margin-left: 1.5rem; font-weight: 500; }
+    .container { max-width: 1150px; margin: 2rem auto; padding: 0 1.5rem; }
+    h1 { font-size: 1.65rem; margin-bottom: 1.25rem; }
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+    }
+    .stat-card span { font-size: 0.8rem; color: var(--muted); display: block; }
+    .stat-card strong { font-size: 1.1rem; color: var(--text); }
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 2rem;
+      overflow-x: auto;
+    }
+    .section-card h2 { font-size: 1.15rem; margin-bottom: 1rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.82rem; text-transform: uppercase; }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .badge-CRITICAL { background: var(--critical); }
+    .badge-HIGH { background: var(--high); }
+    .badge-MODERATE { background: var(--moderate); }
+    .badge-LOW { background: var(--low); }
+    a.btn-link { color: var(--primary); font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/" class="brand">+ CareConnect AI</a>
+    <nav>
+      <a href="/">New Triage</a>
+      <a href="/dashboard">Staff Dashboard</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1>Medical Staff Triage &amp; Emergency Dashboard</h1>
+
+    <div class="status-grid">
+      <div class="stat-card">
+        <span>AWS Region</span>
+        <strong>{{ config_status.aws_region }}</strong>
+      </div>
+      <div class="stat-card">
+        <span>Amazon SNS Alerts</span>
+        <strong>{{ "Configured" if config_status.sns_configured else "Demo / Local" }}</strong>
+      </div>
+      <div class="stat-card">
+        <span>SMTP Email Alerts</span>
+        <strong>{{ "Configured" if config_status.smtp_configured else "Demo / Local" }}</strong>
+      </div>
+      <div class="stat-card">
+        <span>Amazon Lex v2</span>
+        <strong>{{ "Configured" if config_status.lex_configured else "Rule-Based Fallback" }}</strong>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h2>Emergency Escalation Alerts</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Alert ID</th>
+            <th>Session</th>
+            <th>Patient</th>
+            <th>Symptoms</th>
+            <th>SNS Status</th>
+            <th>SMTP Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for alert in alerts %}
+          <tr>
+            <td><strong>{{ alert.alert_id }}</strong></td>
+            <td><a class="btn-link" href="/triage/{{ alert.session_id }}">{{ alert.session_id }}</a></td>
+            <td>{{ alert.patient_name }}</td>
+            <td>{{ alert.symptoms | join(", ") }}</td>
+            <td>{{ alert.sns_status }}</td>
+            <td>{{ alert.smtp_status }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" style="color: var(--muted);">No emergency alerts triggered yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-card">
+      <h2>Active &amp; Recent Triage Sessions</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Session ID</th>
+            <th>Patient</th>
+            <th>Age</th>
+            <th>Severity</th>
+            <th>Detected Symptoms</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in sessions %}
+          <tr>
+            <td><strong>{{ s.session_id }}</strong></td>
+            <td>{{ s.name }}</td>
+            <td>{{ s.age }}</td>
+            <td><span class="badge badge-{{ s.severity }}">{{ s.severity }}</span></td>
+            <td>{{ s.symptoms | join(", ") if s.symptoms else "None" }}</td>
+            <td>{{ s.status }}</td>
+            <td><a class="btn-link" href="/triage/{{ s.session_id }}">Open Chat</a></td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" style="color: var(--muted);">No triage sessions recorded yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

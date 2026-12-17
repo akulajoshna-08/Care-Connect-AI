@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareConnect AI — Patient Triage Platform</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #0ea5e9;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+      margin-left: 1.5rem;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--primary); }
+    .emergency-banner {
+      background: var(--danger-bg);
+      color: var(--danger);
+      text-align: center;
+      padding: 0.6rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-bottom: 1px solid #fecaca;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+    .hero h1 {
+      font-size: 2.35rem;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+    .hero h1 span { color: var(--primary); }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-bottom: 1.75rem;
+    }
+    .features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .feature-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .feature-box h3 {
+      font-size: 0.95rem;
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+    }
+    .feature-box p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06);
+    }
+    .card h2 {
+      font-size: 1.35rem;
+      margin-bottom: 0.5rem;
+    }
+    .card .sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .form-group { margin-bottom: 1.1rem; }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--text);
+    }
+    input {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus { border-color: var(--primary); }
+    button {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.85rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 0.5rem;
+    }
+    button:hover { background: var(--primary-dark); }
+    @media (max-width: 850px) {
+      .container { grid-template-columns: 1fr; }
+      .features { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="emergency-banner">
+    If you are experiencing a life-threatening emergency (chest pain, stroke, severe bleeding, or difficulty breathing), call 911 immediately.
+  </div>
+  <header>
+    <a href="/" class="brand">+ CareConnect AI</a>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/dashboard">Staff Dashboard</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Intelligent <span>Patient Triage</span> &amp; Emergency Escalation</h1>
+      <p>
+        CareConnect AI analyzes patient-reported symptoms in real time using Amazon Bedrock,
+        Amazon Lex v2, and a custom rule-based NLP engine to classify severity and alert medical staff instantly.
+      </p>
+      <div class="features">
+        <div class="feature-box">
+          <h3>Real-Time AI Triage</h3>
+          <p>Multi-turn conversational chatbot with instant severity classification.</p>
+        </div>
+        <div class="feature-box">
+          <h3>Critical Detection</h3>
+          <p>Automatically flags chest pain, stroke, heart attack, and breathing issues.</p>
+        </div>
+        <div class="feature-box">
+          <h3>AWS SNS &amp; SMTP Alerts</h3>
+          <p>Notifies on-call medical staff immediately when emergencies occur.</p>
+        </div>
+        <div class="feature-box">
+          <h3>DynamoDB Persistence</h3>
+          <p>Stores triage sessions, chat history, and emergency escalation logs.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Start Triage Assessment</h2>
+      <p class="sub">Enter your details below to begin a confidential symptom check.</p>
+      <form action="/start_triage" method="POST">
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" name="name" placeholder="e.g., Alex Morgan" required />
+        </div>
+        <div class="form-group">
+          <label for="age">Age</label>
+          <input type="number" id="age" name="age" min="0" max="120" placeholder="e.g., 34" required />
+        </div>
+        <div class="form-group">
+          <label for="contact">Phone or Email</label>
+          <input type="text" id="contact" name="contact" placeholder="e.g., alex@example.com" required />
+        </div>
+        <button type="submit">Start AI Triage Chat</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
